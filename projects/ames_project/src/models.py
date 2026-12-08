@@ -1,7 +1,9 @@
 import numpy as np
 import pandas as pd
-from sklearn.compose import TransformedTargetRegressor
+from sklearn.compose import ColumnTransformer, TransformedTargetRegressor
+from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
 
 from src.preprocessing import build_preprocessor
 
@@ -16,6 +18,25 @@ def full_pipeline(X, regressor, log=False):
     model = log_target(regressor) if log else regressor
     return Pipeline([
         ("prep", build_preprocessor(X)),
+        ("model", model),
+    ])
+
+
+def poly_pipeline(X, regressor, poly_cols, degree, log=False):
+    """Jak full_pipeline, ale z dodatkowymi cechami wielomianowymi z wybranych kolumn."""
+    poly_branch = Pipeline([
+        ("imputer", SimpleImputer(strategy="median")),
+        ("scaler", StandardScaler()),
+        ("poly", PolynomialFeatures(degree=degree, include_bias=False)),
+        ("scaler_after", StandardScaler()),
+    ])
+    prep = ColumnTransformer([
+        ("base", build_preprocessor(X), list(X.columns)),
+        ("poly", poly_branch, poly_cols),
+    ])
+    model = log_target(regressor) if log else regressor
+    return Pipeline([
+        ("prep", prep),
         ("model", model),
     ])
 

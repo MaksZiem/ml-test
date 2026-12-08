@@ -57,3 +57,16 @@ def plot_true_vs_pred(y_true, y_pred, title, filename):
     ax.set_title(title)
     ax.legend()
     save_fig(fig, filename)
+
+
+def plot_validation_curve(param_range, train_rmse, val_rmse, xlabel, title, filename):
+    """Krzywa walidacji: błąd na train i w walidacji krzyżowej dla kolejnych ustawień modelu."""
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    ax.plot(param_range, train_rmse, marker="o", label="train (dane, na których się uczył)")
+    ax.plot(param_range, val_rmse, marker="o", label="walidacja (dane, których nie widział)")
+    ax.set_yscale("log")                     # błąd walidacji rośnie wykładniczo, oś log pokazuje oba końce
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel("RMSE (USD, skala logarytmiczna)")
+    ax.set_title(title)
+    ax.legend()
+    save_fig(fig, filename)
